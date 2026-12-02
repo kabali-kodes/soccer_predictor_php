@@ -1,0 +1,13 @@
+{
+  "name": "soccer-predictor-build",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Compiles the project's Tailwind CSS into public/assets/tailwind.css",
+  "scripts": {
+    "build": "tailwindcss -c tailwind.config.js -i input.css -o ../public/assets/tailwind.css --minify",
+    "watch": "tailwindcss -c tailwind.config.js -i input.css -o ../public/assets/tailwind.css --watch"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.14"
+  }
+}

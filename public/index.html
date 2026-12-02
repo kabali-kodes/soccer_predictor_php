@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Soccer Predictor</title>
+<!--
+  Tailwind is compiled ahead of time into assets/tailwind.css (see
+  build/README.md) rather than loaded from the Play CDN script — Tailwind's
+  own docs say the CDN build isn't meant for production use (no purge, a
+  runtime compiler shipped to every visitor, no caching). This is the
+  real, production-appropriate setup: a small static stylesheet with only
+  the utility classes this page actually uses.
+-->
+<link rel="stylesheet" href="assets/tailwind.css" />
+<link rel="icon" href="data:,">
+<style>
+  /* Small, purely cosmetic touches Tailwind's utilities don't cover directly. */
+  .prob-bar-track { background: #e5e7eb; }
+  .prob-bar-fill { transition: width 500ms ease; }
+  ::-webkit-scrollbar { height: 8px; width: 8px; }
+  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+</style>
+</head>
+<body class="bg-slate-50 text-ink min-h-screen">
+
+  <header class="bg-pitch text-white shadow-md">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between flex-wrap gap-3">
+      <div class="flex items-center gap-3">
+        <a href="../index.php" class="text-xs bg-white/20 hover:bg-white/30 text-white font-semibold px-3 py-1.5 rounded-lg transition flex items-center gap-1.5" title="Return to Landing Page">
+          <span>&larr;</span>
+          <span>Home Portal</span>
+        </a>
+        <div class="h-6 w-px bg-white/20 hidden sm:block"></div>
+        <div class="flex items-center gap-2">
+          <span class="text-3xl">⚽</span>
+          <div>
+            <h1 class="text-xl font-bold leading-tight">Soccer Predictor</h1>
+            <p class="text-pitch-50 text-xs text-green-100">History-based match analysis — 5 leagues, 7,678 real matches</p>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="status.php" class="text-xs bg-white/15 hover:bg-white/25 transition rounded-full px-3 py-1.5 text-green-100">
+          ⚡ System Status
+        </a>
+        <button id="aboutBtn" class="text-xs sm:text-sm bg-white/20 hover:bg-white/30 transition rounded-full px-4 py-1.5 font-medium">
+          How accurate is this?
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Honesty banner: always visible, not buried -->
+  <div class="bg-amber-50 border-b border-amber-200">
+    <div class="max-w-5xl mx-auto px-4 py-2 text-xs sm:text-sm text-amber-800 flex items-center gap-2">
+      <span>⚠️</span>
+      <span>No football model hits near-certain accuracy. This one is openly backtested — see the real number in the <button class="underline font-medium" onclick="showAbout()">accuracy panel</button>.</span>
+    </div>
+  </div>
+
+  <main class="max-w-5xl mx-auto px-4 py-6">
+
+    <!-- Tabs -->
+    <nav class="flex gap-1 bg-white rounded-xl p-1 shadow-sm border border-slate-200 mb-6 w-full sm:w-fit overflow-x-auto">
+      <button data-tab="predict" class="tab-btn whitespace-nowrap px-4 py-2 rounded-lg text-sm font-medium">🔮 Predict a match</button>
+      <button data-tab="fixtures" class="tab-btn whitespace-nowrap px-4 py-2 rounded-lg text-sm font-medium">📅 Upcoming fixtures</button>
+      <button data-tab="history" class="tab-btn whitespace-nowrap px-4 py-2 rounded-lg text-sm font-medium">📜 Team history</button>
+      <button data-tab="h2h" class="tab-btn whitespace-nowrap px-4 py-2 rounded-lg text-sm font-medium">🤝 Head-to-head</button>
+      <button data-tab="teams" class="tab-btn whitespace-nowrap px-4 py-2 rounded-lg text-sm font-medium">📋 Browse teams</button>
+    </nav>
+
+    <!-- PREDICT PANEL -->
+    <section id="panel-predict" class="tab-panel space-y-4">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+        <h2 class="font-semibold text-lg mb-1">Predict an upcoming match</h2>
+        <p class="text-sm text-slate-500 mb-4">Type any two club names — "arsenal", "man utd", "barca" all work.</p>
+        <form id="predictForm" class="grid sm:grid-cols-[1fr_auto_1fr_auto] gap-3 items-end">
+          <div class="relative">
+            <label class="block text-xs font-medium text-slate-500 mb-1">Home team</label>
+            <input list="teamList" name="home" required placeholder="e.g. Arsenal"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-pitch focus:border-pitch" />
+          </div>
+          <div class="hidden sm:flex items-center justify-center text-slate-400 pb-2.5 font-medium">vs</div>
+          <div class="relative">
+            <label class="block text-xs font-medium text-slate-500 mb-1">Away team</label>
+            <input list="teamList" name="away" required placeholder="e.g. Chelsea"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-pitch focus:border-pitch" />
+          </div>
+          <button type="submit" class="bg-pitch hover:bg-pitch-dark text-white font-medium rounded-lg px-5 py-2.5 transition">
+            Predict
+          </button>
+        </form>
+        <datalist id="teamList"></datalist>
+      </div>
+
+      <div id="predictResult"></div>
+    </section>
+
+    <!-- UPCOMING FIXTURES PANEL -->
+    <section id="panel-fixtures" class="tab-panel space-y-4 hidden">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="font-semibold text-lg">Upcoming match fixtures</h2>
+            <p class="text-sm text-slate-500">All scheduled 2026-27 fixtures across 5 European leagues. Click Predict for a pop-up forecast.</p>
+          </div>
+          <a href="fixtures.php" class="text-xs font-semibold text-pitch hover:underline whitespace-nowrap">Open Dedicated View &rarr;</a>
+        </div>
+        <div class="flex flex-wrap gap-2" id="fixtureLeagueFilters"></div>
+        <input type="text" id="spaFixtureSearch" placeholder="Filter by club name, date, or matchday..."
+          class="w-full text-sm rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-pitch focus:border-pitch" />
+        <div id="fixturesListWrap"></div>
+      </div>
+    </section>
+
+    <!-- HISTORY PANEL -->
+    <section id="panel-history" class="tab-panel space-y-4 hidden">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+        <h2 class="font-semibold text-lg mb-1">Team history</h2>
+        <p class="text-sm text-slate-500 mb-4">See a team's full record, goal difference, and recent form.</p>
+        <form id="historyForm" class="flex flex-wrap gap-3 items-end">
+          <div class="flex-1 min-w-[180px]">
+            <label class="block text-xs font-medium text-slate-500 mb-1">Team</label>
+            <input list="teamList" name="team" required placeholder="e.g. Liverpool"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-pitch focus:border-pitch" />
+          </div>
+          <div class="w-28">
+            <label class="block text-xs font-medium text-slate-500 mb-1">Last N</label>
+            <input type="number" name="last" value="10" min="1" max="30"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-pitch focus:border-pitch" />
+          </div>
+          <button type="submit" class="bg-pitch hover:bg-pitch-dark text-white font-medium rounded-lg px-5 py-2.5 transition">
+            Show history
+          </button>
+        </form>
+      </div>
+      <div id="historyResult"></div>
+    </section>
+
+    <!-- H2H PANEL -->
+    <section id="panel-h2h" class="tab-panel space-y-4 hidden">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+        <h2 class="font-semibold text-lg mb-1">Head-to-head</h2>
+        <p class="text-sm text-slate-500 mb-4">Compare the full meeting history between two teams.</p>
+        <form id="h2hForm" class="grid sm:grid-cols-[1fr_auto_1fr_auto_auto] gap-3 items-end">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">Team A</label>
+            <input list="teamList" name="team_a" required placeholder="e.g. Barcelona"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-pitch focus:border-pitch" />
+          </div>
+          <div class="hidden sm:flex items-center justify-center text-slate-400 pb-2.5 font-medium">vs</div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">Team B</label>
+            <input list="teamList" name="team_b" required placeholder="e.g. Real Madrid"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-pitch focus:border-pitch" />
+          </div>
+          <div class="w-24">
+            <label class="block text-xs font-medium text-slate-500 mb-1">Last N</label>
+            <input type="number" name="last" value="10" min="1" max="30"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-pitch focus:border-pitch" />
+          </div>
+          <button type="submit" class="bg-pitch hover:bg-pitch-dark text-white font-medium rounded-lg px-5 py-2.5 transition">
+            Compare
+          </button>
+        </form>
+      </div>
+      <div id="h2hResult"></div>
+    </section>
+
+    <!-- TEAMS PANEL -->
+    <section id="panel-teams" class="tab-panel space-y-4 hidden">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+        <h2 class="font-semibold text-lg mb-1">Browse teams</h2>
+        <p class="text-sm text-slate-500 mb-4">Every club with stored match history, filterable by league.</p>
+        <div class="flex flex-wrap gap-2 mb-4" id="leagueFilters"></div>
+        <div id="teamsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ABOUT / ACCURACY MODAL -->
+  <div id="aboutModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full p-6 max-h-[85vh] overflow-y-auto">
+      <div class="flex justify-between items-start mb-3">
+        <h3 class="font-semibold text-lg">How accurate is this, really?</h3>
+        <button onclick="hideAbout()" class="text-slate-400 hover:text-slate-600 text-xl leading-none">&times;</button>
+      </div>
+      <p class="text-sm text-slate-600 mb-4">
+        No football prediction system gets near-perfect accuracy — football has real,
+        irreducible randomness (a deflection, a red card, a missed penalty). The best
+        publicly known statistical models and bookmakers' closing odds land around
+        <strong>50-55% accuracy</strong> picking the exact win/draw/loss result across a
+        full season. This system is measured against that reality, not a promised number.
+      </p>
+      <div id="aboutMetrics" class="bg-slate-50 rounded-xl p-4 text-sm font-mono mb-3">Loading backtest…</div>
+      <p class="text-xs text-slate-500">
+        This is a <strong>date-batched walk-forward backtest</strong>: all fixtures on the
+        same date use only earlier dates' results. Scoring rates are league-specific, and
+        the Elo/Poisson blend is tuned on earlier seasons. It's measured, not asserted.
+      </p>
+    </div>
+  </div>
+
+  <footer class="max-w-5xl mx-auto px-4 py-8 text-xs text-slate-400 text-center">
+    Historical data: 2022-23 to 2026-27 (live) seasons, Premier League / La Liga / Bundesliga / Serie A / Ligue 1.
+    Sources: openfootball/football.json &amp; football-data.co.uk.
+  </footer>
+
+<script src="assets/prediction-modal.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
