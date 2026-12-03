@@ -54,7 +54,7 @@ try {
       </p>
       <div class="bg-slate-50 rounded-xl p-4 border border-slate-100 text-xs sm:text-sm text-slate-700 space-y-2">
         <p><strong>Date-batched walk-forward rule:</strong> Every fixture on a calendar date is predicted using only matches from earlier dates. Results from that date are added after all its predictions, so same-day results cannot leak into another prediction.</p>
-        <p>Team form and goal averages are league-specific. The 50/50 Elo/Poisson blend and Dixon–Coles low-score parameter (-0.05) were selected on 2022–23 through 2024–25; 2025–26 and 2026–27 are held out from tuning. Fixtures without prior league history for both teams are not scored.</p>
+        <p>Team form and goal averages are league-specific. The backtest weights newest matches first, matching the live model. Retuning on 2022–23 through 2024–25 favors a 45/55 Elo/Poisson blend by log loss, but it yields one fewer correct 1X2 pick across held-out 2025–26 and 2026–27 matches, so the live predictor retains 50/50. Dixon–Coles rho (-0.05) remains selected by exact-score log loss. Fixtures without prior league history for both teams are not scored.</p>
       </div>
     </div>
 

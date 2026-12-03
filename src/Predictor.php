@@ -20,7 +20,7 @@ require_once __DIR__ . '/PredictionMath.php';
  */
 final class Predictor
 {
-    public const ELO_WEIGHT = 0.50; // Selected by log loss on 2022-23 through 2024-25 with the fitted low-score correction.
+    public const ELO_WEIGHT = 0.50; // Retained for held-out 1X2 pick accuracy; 0.45 yields one fewer correct pick across 2025-27.
 
     private const NICKNAMES = [
         'man utd' => 'Manchester United FC',

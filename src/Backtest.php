@@ -143,21 +143,27 @@ final class Backtest
                 $state['outcomes'][$outcome]++;
                 unset($state);
 
-                $homeLogs[$league][$home][] = [$hg, $ag];
-                $awayLogs[$league][$away][] = [$ag, $hg];
-                $allLogs[$league][$home][] = [$hg, $ag, true];
-                $allLogs[$league][$away][] = [$ag, $hg, false];
+                // Match the live model: index 0 must be the most recent result so
+                // exponential decay gives the newest evidence the greatest weight.
+                $homeLogs[$league][$home] ??= [];
+                $awayLogs[$league][$away] ??= [];
+                $allLogs[$league][$home] ??= [];
+                $allLogs[$league][$away] ??= [];
+                array_unshift($homeLogs[$league][$home], [$hg, $ag]);
+                array_unshift($awayLogs[$league][$away], [$ag, $hg]);
+                array_unshift($allLogs[$league][$home], [$hg, $ag, true]);
+                array_unshift($allLogs[$league][$away], [$ag, $hg, false]);
                 if (count($homeLogs[$league][$home]) > PoissonModel::LOOKBACK_MATCHES) {
-                    array_shift($homeLogs[$league][$home]);
+                    array_pop($homeLogs[$league][$home]);
                 }
                 if (count($awayLogs[$league][$away]) > PoissonModel::LOOKBACK_MATCHES) {
-                    array_shift($awayLogs[$league][$away]);
+                    array_pop($awayLogs[$league][$away]);
                 }
                 if (count($allLogs[$league][$home]) > PoissonModel::LOOKBACK_MATCHES) {
-                    array_shift($allLogs[$league][$home]);
+                    array_pop($allLogs[$league][$home]);
                 }
                 if (count($allLogs[$league][$away]) > PoissonModel::LOOKBACK_MATCHES) {
-                    array_shift($allLogs[$league][$away]);
+                    array_pop($allLogs[$league][$away]);
                 }
             }
         }

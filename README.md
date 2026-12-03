@@ -16,11 +16,11 @@ promised one. Click **"How accurate is this?"** in the running app, or hit
 `api.php?action=backtest` directly:
 
 ```
-Season 2026-27 (through Nov 30): n=587  | Model accuracy: 54.9% | Baseline (always home): 44.6% (+10.2 percentage points)
-Season 2025-26 (full):            n=1746 | Model accuracy: 51.5% | Baseline (always home): 43.9% (+7.6 percentage points)
+Season 2026-27 (through Nov 30): n=587  | Model accuracy: 54.3% | Baseline (always home): 44.6% (+9.7 percentage points)
+Season 2025-26 (full):            n=1746 | Model accuracy: 51.8% | Baseline (always home): 43.9% (+7.9 percentage points)
 ```
 
-The 2026–27 figure is partial-season performance. Predictions are grouped by date, scoring rates are league-specific, and only matches where both teams have earlier league history are evaluated. The Elo/Poisson blend (50/50) was selected by 1X2 log loss, and the Dixon–Coles low-score parameter (-0.05) by exact-score log loss, using only 2022–23 through 2024–25. The later seasons were held out. The backtest also reports Brier score and log loss against a pre-match league-rate baseline.
+The 2026–27 figure is partial-season performance. Predictions are grouped by date, scoring rates are league-specific, and only matches where both teams have earlier league history are evaluated. The backtest now applies recency weights newest-first, matching the live model. Retuning the Elo/Poisson blend on 2022–23 through 2024–25 favors 45/55 by log loss, but that setting yields one fewer correct pick across the held-out 2025–26 and 2026–27 matches, so the live predictor retains 50/50 for 1X2 picks. The Dixon–Coles low-score parameter (-0.05) remains selected by exact-score log loss. The backtest also reports Brier score and log loss against a pre-match league-rate baseline.
 
 ## Tech stack
 

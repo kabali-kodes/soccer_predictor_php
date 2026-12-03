@@ -7,7 +7,8 @@ final class PredictionMath
     public const OUTCOMES = ['home_win', 'draw', 'away_win'];
     public const HOME_ADVANTAGE = 65.0;
     public const K_FACTOR = 28.0;
-    public const MAX_GOALS = 8;
+    // At the model cap (5.0 xG), the omitted Poisson tail above 12 is about 0.2%.
+    public const MAX_GOALS = 12;
 
     public static function expectedScore(float $ratingA, float $ratingB): float
     {
