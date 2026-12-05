@@ -94,7 +94,7 @@ try {
             if ($team === '') {
                 fail('"team" is required.');
             }
-            $lastN = max(1, min(30, (int) ($_GET['last'] ?? 10)));
+            $lastN = max(1, min(100, (int) ($_GET['last'] ?? 10)));
             $result = History::teamHistory($team, $lastN);
             respond(['ok' => true, 'data' => $result]);
             break;

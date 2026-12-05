@@ -16,8 +16,8 @@ promised one. Click **"How accurate is this?"** in the running app, or hit
 `api.php?action=backtest` directly:
 
 ```
-Season 2026-27 (through Nov 30): n=587  | Model accuracy: 54.3% | Baseline (always home): 44.6% (+9.7 percentage points)
-Season 2025-26 (full):            n=1746 | Model accuracy: 51.8% | Baseline (always home): 43.9% (+7.9 percentage points)
+Season 2026-27 (through Dec 2):  n=598  | Model accuracy: 54.7% | Baseline (always home): 45.0% (+9.7 percentage points)
+Season 2025-26 (full):           n=1746 | Model accuracy: 51.8% | Baseline (always home): 43.9% (+7.9 percentage points)
 ```
 
 The 2026–27 figure is partial-season performance. Predictions are grouped by date, scoring rates are league-specific, and only matches where both teams have earlier league history are evaluated. The backtest now applies recency weights newest-first, matching the live model. Retuning the Elo/Poisson blend on 2022–23 through 2024–25 favors 45/55 by log loss, but that setting yields one fewer correct pick across the held-out 2025–26 and 2026–27 matches, so the live predictor retains 50/50 for 1X2 picks. The Dixon–Coles low-score parameter (-0.05) remains selected by exact-score log loss. The backtest also reports Brier score and log loss against a pre-match league-rate baseline.
@@ -33,8 +33,8 @@ The 2026–27 figure is partial-season performance. Predictions are grouped by d
 
 ## What it does
 
-1. **Real historical data** — 7,678 completed matches (2022-23 to 2026-27
-   seasons, synced through Nov 30, 2026) across the Premier League, La Liga,
+1. **Real historical data** — 7,689 completed matches and 1,145 upcoming fixtures (2022-23 to 2026-27
+   seasons, synced through Dec 2, 2026) across the Premier League, La Liga,
    Bundesliga, Serie A, and Ligue 1, combining
    [openfootball/football.json](https://github.com/openfootball/football.json)
    and [football-data.co.uk](https://www.football-data.co.uk/) into MySQL

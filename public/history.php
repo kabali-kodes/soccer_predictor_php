@@ -12,7 +12,7 @@ require_once __DIR__ . '/../src/History.php';
 
 $activePage = 'history';
 $teamInput = trim($_GET['team'] ?? 'Liverpool');
-$lastN = max(1, min(30, (int) ($_GET['last'] ?? 10)));
+$lastN = max(1, min(100, (int) ($_GET['last'] ?? 10)));
 $history = null;
 $upcomingFixtures = [];
 $error = null;
@@ -62,7 +62,7 @@ if ($teamInput !== '') {
         </div>
         <div class="w-32">
           <label class="block text-xs font-semibold text-slate-600 mb-1">Last Matches</label>
-          <input type="number" name="last" value="<?= $lastN ?>" min="1" max="30"
+          <input type="number" name="last" value="<?= $lastN ?>" min="1" max="100"
             class="w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-pitch focus:border-pitch text-sm" />
         </div>
         <button type="submit" class="bg-pitch hover:bg-pitch-dark text-white font-semibold rounded-lg px-6 py-2.5 shadow transition text-sm">
@@ -103,7 +103,12 @@ if ($teamInput !== '') {
         <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-2">
           <div>
             <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900"><?= htmlspecialchars($h['team']) ?></h2>
-            <p class="text-xs text-slate-500">Record compiled across all seasons in the database</p>
+            <p class="text-xs text-slate-500">
+              Record compiled across all seasons in the database
+              <?php if (!empty($h['recent_form'][0]['date'])): ?>
+                • Latest match: <strong class="text-slate-700"><?= htmlspecialchars($h['recent_form'][0]['date']) ?></strong>
+              <?php endif; ?>
+            </p>
           </div>
           <div class="flex items-center gap-2">
             <span class="text-xs bg-slate-100 text-slate-600 rounded-full px-3 py-1 font-semibold">
@@ -188,7 +193,7 @@ if ($teamInput !== '') {
                     <td class="py-2.5 pr-3 text-slate-500 whitespace-nowrap text-xs"><?= htmlspecialchars($m['date']) ?></td>
                     <td class="py-2.5 pr-3">
                       <span class="text-slate-400 text-xs"><?= htmlspecialchars($m['venue']) ?></span>
-                      <strong class="text-slate-800"><?= htmlspecialchars($m['opponent']) ?></strong>
+                      <a href="history.php?team=<?= urlencode($m['opponent']) ?>" class="font-bold text-slate-800 hover:text-pitch hover:underline"><?= htmlspecialchars($m['opponent']) ?></a>
                     </td>
                     <td class="py-2.5 pr-3 font-mono font-semibold"><?= htmlspecialchars($m['score']) ?></td>
                     <td class="py-2.5 pr-3">

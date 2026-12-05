@@ -225,7 +225,11 @@ historyForm.addEventListener('submit', async (e) => {
   historyResult.innerHTML = loadingCard('Pulling match history…');
   try {
     const h = await apiGet({ action: 'history', team, last });
-    renderHistory(h);
+    let upcoming = [];
+    try {
+      upcoming = await apiGet({ action: 'fixtures', team: h.team, limit: 8 });
+    } catch (_) { /* non-fatal */ }
+    renderHistory(h, upcoming);
   } catch (err) {
     historyResult.innerHTML = errorCard(err.message);
   }
@@ -236,23 +240,40 @@ function resultBadge(result) {
   return `<span class="inline-flex items-center justify-center w-6 h-6 rounded text-xs font-bold ${map[result]}">${result}</span>`;
 }
 
-function renderHistory(h) {
+function renderHistory(h, upcoming = []) {
   const r = h.record;
   const g = h.goals;
   const formBadges = h.recent_form_string.split('').map(resultBadge).join(' ');
+  const latestDate = h.recent_form.length ? h.recent_form[0].date : null;
   const rows = h.recent_form.map((m) => `
     <tr class="border-b border-slate-100 last:border-0">
       <td class="py-2 pr-3 text-slate-500 whitespace-nowrap">${m.date}</td>
-      <td class="py-2 pr-3">${m.venue} <strong>${escapeHtml(m.opponent)}</strong></td>
+      <td class="py-2 pr-3">${m.venue} <button type="button" class="hist-team-link font-semibold hover:text-pitch hover:underline text-left" data-team="${escapeHtml(m.opponent)}">${escapeHtml(m.opponent)}</button></td>
       <td class="py-2 pr-3 font-mono">${m.score}</td>
       <td class="py-2 pr-3">${resultBadge(m.result)}</td>
       <td class="py-2 text-slate-400 whitespace-nowrap">${escapeHtml(m.league)} ${m.season}</td>
     </tr>`).join('');
 
+  const upcomingRows = upcoming.map((uf) => `
+    <tr class="border-b border-slate-100 last:border-0">
+      <td class="py-2 pr-3 text-slate-500 whitespace-nowrap">${escapeHtml(uf.match_date)} ${uf.match_time ? `<span class="text-[11px] text-slate-400">${escapeHtml(uf.match_time)}</span>` : ''}</td>
+      <td class="py-2 pr-3"><strong>${escapeHtml(uf.home_team)}</strong> <span class="text-slate-400 text-xs">vs</span> <strong>${escapeHtml(uf.away_team)}</strong></td>
+      <td class="py-2 pr-3 text-slate-400 text-xs whitespace-nowrap">${escapeHtml(uf.league_name)}</td>
+      <td class="py-2 text-right">
+        <button type="button" class="spa-hist-predict bg-pitch hover:bg-pitch-dark text-white text-xs font-semibold px-2.5 py-1 rounded-md transition"
+          data-home="${escapeHtml(uf.home_team)}" data-away="${escapeHtml(uf.away_team)}"
+          data-date="${escapeHtml(uf.match_date)}" data-time="${escapeHtml(uf.match_time || '')}"
+          data-league="${escapeHtml(uf.league_name)}" data-round="${escapeHtml(uf.round_name || '')}">🔮 Predict</button>
+      </td>
+    </tr>`).join('');
+
   historyResult.innerHTML = `
     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
       <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
-        <h3 class="font-semibold text-lg">${escapeHtml(h.team)}</h3>
+        <div>
+          <h3 class="font-semibold text-lg">${escapeHtml(h.team)}</h3>
+          ${latestDate ? `<p class="text-xs text-slate-400">Latest match on record: ${escapeHtml(latestDate)}</p>` : ''}
+        </div>
         <span class="text-xs bg-slate-100 text-slate-500 rounded-full px-3 py-1">${h.total_matches} matches on record</span>
       </div>
 
@@ -289,7 +310,33 @@ function renderHistory(h) {
         </thead>
         <tbody>${rows}</tbody>
       </table>
+
+      ${upcoming.length ? `
+        <div class="mt-6 pt-4 border-t border-slate-100">
+          <h4 class="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-2">Upcoming fixtures (next ${upcoming.length})</h4>
+          <table class="w-full text-sm">
+            <tbody>${upcomingRows}</tbody>
+          </table>
+        </div>
+      ` : ''}
     </div>`;
+
+  historyResult.querySelectorAll('.hist-team-link').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      historyForm.team.value = btn.dataset.team;
+      historyForm.requestSubmit();
+    });
+  });
+  historyResult.querySelectorAll('.spa-hist-predict').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (typeof window.openPredictionModal === 'function') {
+        window.openPredictionModal(btn.dataset.home, btn.dataset.away, {
+          date: btn.dataset.date, time: btn.dataset.time,
+          league: btn.dataset.league, round: btn.dataset.round,
+        });
+      }
+    });
+  });
 }
 
 // ---------- Head-to-head ----------

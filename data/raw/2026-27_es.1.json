@@ -2898,7 +2898,17 @@
             "date": "2026-12-02",
             "team1": "Real Sociedad de Fútbol",
             "team2": "Real Madrid CF",
-            "time": "18:00"
+            "time": "18:00",
+            "score": {
+                "ft": [
+                    0,
+                    4
+                ],
+                "ht": [
+                    0,
+                    0
+                ]
+            }
         },
         {
             "round": "Matchday 23",
@@ -2911,7 +2921,17 @@
             "date": "2026-12-02",
             "team1": "FC Barcelona",
             "team2": "Club Atlético de Madrid",
-            "time": "20:30"
+            "time": "20:30",
+            "score": {
+                "ft": [
+                    2,
+                    1
+                ],
+                "ht": [
+                    1,
+                    0
+                ]
+            }
         },
         {
             "round": "Matchday 24",

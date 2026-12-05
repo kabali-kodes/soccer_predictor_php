@@ -8,17 +8,17 @@
 declare(strict_types=1);
 
 $dbOnline = false;
-$matchCount = 7678;
+$matchCount = 7689;
 $teamCount = 140;
 $leagueCount = 5;
-$latestDate = '2026-11-30';
-$btAcc = 54.9;
-$btBase = 44.6;
-$btEdge = 10.2;
-$btN = 587;
+$latestDate = '2026-12-02';
+$btAcc = 54.7;
+$btBase = 45.0;
+$btEdge = 9.7;
+$btN = 598;
 $btBrier = 0.569;
 $btSeason = '2026-27';
-$fixtureCount = 1156;
+$fixtureCount = 1145;
 $upcomingFixtures = [];
 $dbError = null;
 

@@ -16,9 +16,11 @@ $teamFilter = trim($_GET['team'] ?? '');
 $error = null;
 $fixtures = [];
 $leagues = [];
+$latestMatchDate = 'N/A';
 
 try {
     $pdo = Database::connection();
+    $latestMatchDate = (string) ($pdo->query('SELECT MAX(match_date) FROM matches')->fetchColumn() ?: 'N/A');
     $leagues = $pdo->query(
         'SELECT league_code, league_name, COUNT(*) AS fixture_count
          FROM fixtures
@@ -113,7 +115,7 @@ foreach ($leagues as $l) {
         <h2 class="font-bold text-slate-800 text-sm">
           Showing <span id="visibleFixtureCount"><?= number_format(count($fixtures)) ?></span> upcoming matches
         </h2>
-        <span class="text-xs text-slate-400">Powered by latest match results through 2026-11-30</span>
+        <span class="text-xs text-slate-400">Powered by latest match results through <?= htmlspecialchars($latestMatchDate) ?></span>
       </div>
 
       <?php if (!$fixtures): ?>
